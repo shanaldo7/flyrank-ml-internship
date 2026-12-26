@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An exploratory evaluation of historical search-performance signals and future content-page impressions decline.">
+  <title>Can Historical Search Signals Flag Content Pages at Risk of Impression Decline?</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #596579;
+      --line: #dce3ec;
+      --paper: #fff;
+      --wash: #f4f7fb;
+      --accent: #2458a6;
+      --accent2: #dceaff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--wash);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, sans-serif;
+    }
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 34px 22px 72px;
+    }
+    header {
+      padding: 38px 0 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 850px;
+      margin: .65rem 0 1rem;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1.12;
+    }
+    .dek { color: var(--muted); font-size: 1.1rem; }
+    .meta { color: var(--muted); font-size: .9rem; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: .9rem;
+    }
+    a { color: var(--accent); }
+    section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 20px;
+    }
+    h2 { font-size: 1.55rem; }
+    h3 { margin: 22px 0 8px; font-size: 1.08rem; }
+    .callout {
+      background: var(--accent2);
+      border-left: 4px solid var(--accent);
+      padding: 14px 17px;
+      border-radius: 5px;
+      margin: 18px 0;
+    }
+    .caution {
+      background: #fff5e8;
+      border-left: 4px solid #c47724;
+      padding: 14px 17px;
+      border-radius: 5px;
+      margin: 18px 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .stat {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 14px;
+    }
+    .stat strong { display: block; font-size: 1.45rem; }
+    .stat span { color: var(--muted); font-size: .82rem; }
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--paper);
+      font-size: .93rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #edf2f8; }
+    figure {
+      margin: 22px 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { color: var(--muted); font-size: .88rem; margin-top: 10px; }
+    code { background: #edf1f6; padding: 1px 5px; border-radius: 4px; }
+    .small, footer { color: var(--muted); font-size: .88rem; }
+    footer { padding-top: 25px; }
+    @media (max-width: 600px) {
+      .page { padding: 20px 15px 50px; }
+      th, td { padding: 7px; font-size: .86rem; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+  <div class="eyebrow">FlyRank ML Internship · Exploratory Capstone</div>
+  <h1>Can Historical Search Signals Flag Content Pages at Risk of Impression Decline?</h1>
+  <p class="dek">
+    A March-to-April 2026 experiment using historical Google Search Console
+    signals to identify content pages that may warrant editorial review.
+  </p>
+  <p class="meta">
+    Research lane: Refresh / Content Opportunity Scoring ·
+    Analysis period: March–May 2026 ·
+    Educational decision-support study
+  </p>
+</header>
+
+<nav aria-label="Paper sections">
+  <a href="#abstract">Abstract</a>
+  <a href="#introduction">Introduction</a>
+  <a href="#data">Data</a>
+  <a href="#methodology">Methodology</a>
+  <a href="#results">Results</a>
+  <a href="#limitations">Limitations</a>
+  <a href="#recommendations">Recommendations</a>
+  <a href="#reproducibility">Reproducibility</a>
+  <a href="#acknowledgments">Data credit</a>
+</nav>
+
+<main>
+
+<section id="abstract">
+  <h2>Abstract</h2>
+  <p>
+    This study asks whether historical search-performance signals can help
+    flag content pages that may experience a future decline in Google Search
+    impressions. It uses the FlyRank internship warehouse's daily
+    content-performance table, examining March 2026 as the feature period
+    and April 2026 as the primary outcome period, with May used for a
+    secondary persistence check. A logistic-regression classifier trained
+    on four March-derived features was compared with a majority-class
+    baseline using a reproducible stratified random train/test split.
+    On 35,348 held-out pages, logistic regression achieved 0.5588 accuracy,
+    0.5822 precision, 0.6139 recall, 0.5976 F1 and 0.5796 ROC-AUC,
+    representing only a modest improvement over the baseline's 0.5337
+    accuracy. The resulting scores are best treated as experimental signals
+    for prioritizing human editorial review, not as proof of ranking changes
+    or evidence that refreshing content will improve performance.
+  </p>
+</section>
+
+<section id="introduction">
+  <h2>1. Introduction and problem statement</h2>
+  <p>
+    Editorial teams may manage many content pages and have limited time to
+    investigate performance changes. A useful first step is to identify
+    which pages deserve closer inspection, while leaving the final decision
+    to a human editor.
+  </p>
+  <p>
+    This capstone investigates whether search-performance measurements from
+    one month contain a measurable signal associated with a substantial
+    impressions decline in the following month.
+  </p>
+  <div class="callout">
+    <strong>Decision supported:</strong> Help editors decide which content
+    pages to investigate first. The experiment does not automatically update,
+    remove or rewrite content.
+  </div>
+  <p>
+    The unit of analysis is one content page matched across monthly periods.
+    The selected lane is Refresh / Content Opportunity Scoring, but the
+    implemented experiment focuses on future impression-decline risk.
+    A validated content-freshness feature was not available in the selected
+    feature frame and was therefore not included.
+  </p>
+</section>
+
+<section id="data">
+  <h2>2. Data</h2>
+  <p>
+    The source is the gated <code>FlyRank/internship-warehouse</code>
+    dataset hosted on Hugging Face. The analysis uses the
+    <code>fact_content_daily_performance</code> table, whose daily grain is
+    one client/content-page/date record. Hashed identifiers were used to
+    match pages across months and were not used as predictive features.
+  </p>
+
+  <h3>Inspected March 2026 partition</h3>
+  <div class="stats">
+    <div class="stat"><strong>9,841,378</strong><span>Daily records</span></div>
+    <div class="stat"><strong>331,437</strong><span>Unique content pages</span></div>
+    <div class="stat"><strong>55</strong><span>Unique clients (hashed)</span></div>
+    <div class="stat"><strong>31 days</strong><span>1–31 March 2026</span></div>
+  </div>
+
+  <p>
+    Available measurements include GSC impressions, clicks and average
+    position, alongside GA4 traffic and engagement fields, referral
+    channels, AI referral fields and data-availability indicators.
+    The implemented classifier uses only GSC-derived March features.
+  </p>
+  <p>
+    GA4 coverage in the inspected March partition was incomplete:
+    4.21% of records were marked available, 65.12% unavailable and
+    30.67% unknown. Missing GA4 measurements were not treated as
+    zero-valued observations for this experiment.
+  </p>
+
+  <h3>Monthly population and eligibility</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Month</th><th>Matched page records</th><th>Pages with positive impressions</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>March 2026</td><td>331,437</td><td>176,738</td></tr>
+        <tr><td>April 2026</td><td>362,172</td><td>194,760</td></tr>
+        <tr><td>May 2026</td><td>389,153</td><td>237,910</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    The modeling population contains 176,737 pages with positive March
+    impressions and valid matched April measurements. Under the chosen
+    label, 94,317 pages (53.37%) met the decline threshold. This eligibility
+    filter excludes pages with zero baseline impressions and pages without
+    valid matched April measurements; the findings therefore do not
+    describe every page in the warehouse.
+  </p>
+  <p>
+    For the secondary persistence check, 79,334 of the eligible pages
+    (44.89%) had impressions at least 20% below March in both April and May.
+    This is a descriptive check, not a separate model validation.
+  </p>
+</section>
+
+<section id="methodology">
+  <h2>3. Methodology</h2>
+
+  <h3>Target definition</h3>
+  <p>
+    The binary target is <strong>future impression decline</strong>.
+    A page receives label 1 when its April 2026 monthly impressions are
+    at least 20% lower than its March 2026 monthly impressions; otherwise
+    it receives label 0. Only pages with positive March impressions and
+    a valid matched April measurement are included.
+  </p>
+
+  <h3>Predictive features</h3>
+  <ul>
+    <li><code>log_impressions</code>: natural log of one plus March monthly impressions.</li>
+    <li><code>log_clicks</code>: natural log of one plus non-negative March monthly clicks.</li>
+    <li><code>ctr</code>: March clicks divided by March impressions.</li>
+    <li><code>march_gsc_days</code>: number of March daily records marked as having GSC data available.</li>
+  </ul>
+  <p>
+    April values are used only to construct the target. May values are
+    reserved for the secondary persistence check. Client and content hashes
+    are used for matching, not as model inputs. Content freshness, content
+    quality, search intent and competitive context are not included as
+    model features.
+  </p>
+
+  <h3>Model and baseline</h3>
+  <p>
+    The classifier is a scikit-learn pipeline with median imputation,
+    standard scaling and logistic regression
+    (<code>max_iter=1000</code>, <code>class_weight="balanced"</code>,
+    <code>random_state=42</code>). The baseline is a
+    <code>DummyClassifier</code> using the most-frequent training class.
+    It predicts the majority class for every test example; it is not a
+    hand-built editorial rule.
+  </p>
+
+  <h3>Validation and metrics</h3>
+  <p>
+    The eligible population was split into 80% training and 20% test data
+    using a stratified random split with <code>random_state=42</code>.
+    This preserves the approximate class distribution but is not a
+    chronological or client-grouped holdout. Both baseline and model were
+    evaluated on the same held-out test set. Metrics include accuracy,
+    precision, recall, F1 and ROC-AUC where probabilities are available.
+  </p>
+  <p>
+    Preprocessing and model fitting were performed within the training
+    pipeline. Future-period measurements and target-derived fields were
+    excluded from predictive features.
+  </p>
+</section>
+
+<section id="results">
+  <h2>4. Results</h2>
+  <p>
+    The eligible population contains 176,737 pages, with a 53.37% positive
+    decline-label rate. The stratified split produced 141,389 training
+    examples and 35,348 held-out test examples. The majority-class baseline
+    provides an important reference: a classifier can obtain apparently
+    reasonable accuracy simply by predicting the more common class.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Metric</th><th>Majority-class baseline</th><th>Logistic regression</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Accuracy</td><td>0.5337</td><td><strong>0.5588</strong></td></tr>
+        <tr><td>Precision</td><td>0.5337</td><td><strong>0.5822</strong></td></tr>
+        <tr><td>Recall</td><td>1.0000</td><td>0.6139</td></tr>
+        <tr><td>F1</td><td><strong>0.6959</strong></td><td>0.5976</td></tr>
+        <tr><td>ROC-AUC</td><td>Not defined for constant predictions</td><td>0.5796</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 720 270" role="img"
+      aria-label="Accuracy comparison: baseline 53.37 percent, logistic regression 55.88 percent">
+      <text x="12" y="25" font-size="15" fill="#172033" font-weight="700">Held-out accuracy</text>
+      <text x="12" y="83" font-size="14" fill="#172033">Majority baseline</text>
+      <rect x="170" y="59" width="450" height="34" rx="5" fill="#e8edf4"/>
+      <rect x="170" y="59" width="240.2" height="34" rx="5" fill="#8294ad"/>
+      <text x="630" y="82" font-size="14" fill="#172033">53.37%</text>
+      <text x="12" y="150" font-size="14" fill="#172033">Logistic regression</text>
+      <rect x="170" y="126" width="450" height="34" rx="5" fill="#e8edf4"/>
+      <rect x="170" y="126" width="251.5" height="34" rx="5" fill="#2458a6"/>
+      <text x="630" y="149" font-size="14" fill="#172033">55.88%</text>
+      <line x1="170" y1="190" x2="620" y2="190" stroke="#aab5c4"/>
+      <text x="170" y="214" font-size="12" fill="#596579">0%</text>
+      <text x="395" y="214" font-size="12" fill="#596579">50%</text>
+      <text x="605" y="214" font-size="12" fill="#596579">100%</text>
+      <text x="170" y="250" font-size="13" fill="#596579">
+        Absolute accuracy difference: +2.51 percentage points
+      </text>
+    </svg>
+    <figcaption>
+      Figure 1. Accuracy on the same held-out test set. The model's
+      improvement over the majority-class baseline is modest.
+    </figcaption>
+  </figure>
+
+  <h3>Confusion matrix — logistic regression</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th></th><th>Predicted: no decline</th><th>Predicted: decline</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Actual: no decline</th><td>8,173</td><td>8,311</td></tr>
+        <tr><th>Actual: decline</th><td>7,284</td><td>11,580</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    The classifier correctly identified 11,580 decline cases and missed
+    7,284. It also flagged 8,311 pages that did not meet the decline label.
+    This error profile reinforces that predictions should trigger
+    investigation rather than automatic editorial action.
+  </p>
+
+  <h3>Coefficient direction</h3>
+  <p>
+    Within the fitted standardized logistic-regression pipeline, the
+    learned coefficients were positive for March GSC-available days
+    (+0.3795) and CTR (+0.0504), and negative for log clicks (−0.2302)
+    and log impressions (−0.2988). These are associations in this fitted
+    model, not causal effects or evidence about Google's ranking system.
+  </p>
+</section>
+
+<section id="limitations">
+  <h2>5. Limitations and honest framing</h2>
+  <ul>
+    <li><strong>Limited discrimination:</strong> ROC-AUC of 0.5796 indicates weak separation between the two outcome classes.</li>
+    <li><strong>Modest improvement:</strong> accuracy increased by 2.51 percentage points over the majority-class baseline, while F1 was lower than the baseline's F1.</li>
+    <li><strong>Random split:</strong> the stratified random split is not an independent chronological validation and does not test generalization to a later unseen period.</li>
+    <li><strong>Selection:</strong> pages with zero March impressions or invalid matched April measurements were excluded. Results may not generalize to those pages.</li>
+    <li><strong>Feature coverage:</strong> the model uses four GSC-derived features and does not include validated freshness, content-quality, search-intent or competitive features.</li>
+    <li><strong>Data coverage:</strong> GA4 availability is incomplete and was not used as a predictive input in this experiment.</li>
+    <li><strong>Interpretation:</strong> an impressions decline is not necessarily a ranking loss. The model does not identify causes and does not prove that refreshing content will improve impressions, clicks or rankings.</li>
+    <li><strong>Operational maturity:</strong> this is an educational experiment, not a production-tested system.</li>
+  </ul>
+
+  <div class="caution">
+    <strong>Appropriate claim:</strong> In this dataset and split, four
+    historical GSC features provided a modest signal for distinguishing
+    pages that met the defined next-month impressions-decline label.
+    The evidence does not establish causation, ranking changes or the
+    effectiveness of content refreshes.
+  </div>
+</section>
+
+<section id="recommendations">
+  <h2>6. Ranked recommendations</h2>
+  <p>
+    Predicted probabilities were used to create an experimental review-priority
+    queue for the held-out test set. The high-priority threshold was 0.65.
+    The categories are triage labels for human review, not calibrated
+    guarantees of decline.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Priority</th><th>Pages</th><th>Share</th><th>Suggested human action</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>High</strong></td><td>30</td><td>0.08%</td>
+          <td>Review content accuracy, completeness, search intent and recent performance context first.</td>
+        </tr>
+        <tr>
+          <td><strong>Medium</strong></td><td>19,861</td><td>56.19%</td>
+          <td>Monitor trends and investigate potential content gaps before deciding whether to refresh.</td>
+        </tr>
+        <tr>
+          <td><strong>Low</strong></td><td>15,457</td><td>43.73%</td>
+          <td>Continue routine performance monitoring; a low model score does not mean no editorial opportunity.</td>
+        </tr>
+        <tr><th>Total</th><th>35,348</th><th>100%</th><th></th></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 720 170" role="img"
+      aria-label="Held-out priority distribution: high 30, medium 19861, low 15457">
+      <text x="12" y="24" font-size="15" fill="#172033" font-weight="700">
+        Held-out review-priority distribution
+      </text>
+      <rect x="12" y="48" width="696" height="36" rx="5" fill="#e8edf4"/>
+      <rect x="12" y="48" width="0.59" height="36" fill="#a34d35"/>
+      <rect x="12.59" y="48" width="390.96" height="36" fill="#4775ad"/>
+      <rect x="403.55" y="48" width="304.45" height="36" rx="4" fill="#94a7bd"/>
+      <circle cx="22" cy="119" r="5" fill="#a34d35"/>
+      <text x="34" y="124" font-size="13" fill="#172033">High 30 (0.08%)</text>
+      <circle cx="220" cy="119" r="5" fill="#4775ad"/>
+      <text x="232" y="124" font-size="13" fill="#172033">Medium 19,861 (56.19%)</text>
+      <circle cx="485" cy="119" r="5" fill="#94a7bd"/>
+      <text x="497" y="124" font-size="13" fill="#172033">Low 15,457 (43.73%)</text>
+    </svg>
+    <figcaption>
+      Figure 2. Distribution of model-generated priority labels across
+      35,348 held-out pages. The high-priority group is very small.
+    </figcaption>
+  </figure>
+
+  <p>
+    Editors should verify the underlying page and inspect its context before
+    taking action. Several top-ranked pages shared the same displayed
+    probability (0.7663), so their displayed ordering should not be
+    interpreted as a meaningful distinction.
+  </p>
+</section>
+
+<section id="reproducibility">
+  <h2>7. Reproducibility</h2>
+  <ul>
+    <li><strong>Notebook:</strong> <a href="https://github.com/shanaldo7/flyrank-ml-internship/blob/main/work/notebooks/capstone.ipynb">capstone.ipynb on GitHub</a>.</li>
+    <li><strong>Colab:</strong> <a href="https://colab.research.google.com/github/shanaldo7/flyrank-ml-internship/blob/main/work/notebooks/capstone.ipynb?flush_cache=true">Open the capstone notebook in Google Colab</a>.</li>
+    <li><strong>Repository:</strong> <a href="https://github.com/shanaldo7/flyrank-ml-internship">shanaldo7/flyrank-ml-internship</a>.</li>
+    <li><strong>Split seed:</strong> 42; test size 20%; stratified by target.</li>
+    <li><strong>Model:</strong> median imputation, standard scaling and logistic regression with balanced class weights.</li>
+  </ul>
+  <p>
+    To inspect the analysis, open the notebook and run its cells in order
+    in an environment with access to the gated FlyRank warehouse. The
+    notebook contains the data preparation, label construction, split,
+    model evaluation and artifact-generation steps. Warehouse access
+    credentials must be configured privately in the execution environment;
+    they must never be committed to the repository or included in this paper.
+  </p>
+  <p class="small">
+    The experiment is reproducible in design, but a fresh independent rerun
+    and chronological holdout evaluation remain necessary before relying
+    on the findings operationally.
+  </p>
+</section>
+
+<section id="acknowledgments">
+  <h2>8. Acknowledgments and data credit</h2>
+  <p>
+    Built on the
+    <a href="https://flyrank.ai" rel="noopener">FlyRank ML Internship dataset</a>.
+    This work was completed as an educational capstone project. The analysis
+    reports aggregate measurements and does not publish client names,
+    domains, page identifiers, private queries, credentials or raw
+    warehouse exports.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <p>Exploratory research · Decision support only · No causal claims</p>
+  <p>
+    <a href="https://github.com/shanaldo7/flyrank-ml-internship">
+      View the project repository
+    </a>
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
